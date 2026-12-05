@@ -644,7 +644,9 @@ function selectLesson(id) {
   $("currentTitle").textContent = getTitle(lesson);
   $("currentDescription").textContent = getDescription(lesson);
   $("completeBtn").disabled = false;
-  $("completeBtn").textContent = completed.has(String(lesson.id)) ? "✓ تەواو کراوە" : "✓ تەواو بوو";
+  const isLessonDone = completed.has(String(lesson.id));
+  $("completeBtn").textContent = isLessonDone ? "✓ تەواو کراوە" : "✓ تەواو بوو";
+  $("copyVideoBtn").hidden = !isLessonDone || !url;
   const wrap = $("videoWrap");
   if (url) {
     const iframe = document.createElement("iframe");
@@ -666,8 +668,34 @@ $("completeBtn").addEventListener("click", () => {
   const id = String(selectedId);
   if (completed.has(id)) completed.delete(id); else completed.add(id);
   saveDone(); updateProgress(); renderLessons();
-  $("completeBtn").textContent = completed.has(id) ? "✓ تەواو کراوە" : "✓ تەواو بوو";
+  const isDone = completed.has(id);
+  $("completeBtn").textContent = isDone ? "✓ تەواو کراوە" : "✓ تەواو بوو";
+  const lesson = lessons.find(item => String(item.id) === id);
+  $("copyVideoBtn").hidden = !isDone || !lesson || !makeBunnyEmbed(lesson.link);
 });
+async function copySelectedLessonVideoLink() {
+  const lesson = lessons.find(item => String(item.id) === String(selectedId));
+  if (!lesson || !completed.has(String(lesson.id))) return;
+  const videoUrl = makeBunnyEmbed(lesson.link);
+  if (!videoUrl) { showToast("لینکی ڤیدیۆی ئەم وانەیە بەردەست نییە."); return; }
+  try {
+    if (navigator.clipboard && window.isSecureContext) {
+      await navigator.clipboard.writeText(videoUrl);
+    } else {
+      const field = document.createElement("textarea");
+      field.value = videoUrl;
+      field.style.position = "fixed"; field.style.opacity = "0";
+      document.body.appendChild(field); field.select();
+      const copied = document.execCommand("copy");
+      field.remove();
+      if (!copied) throw new Error("copy failed");
+    }
+    showToast("لینکی ڤیدیۆکە کۆپی کرا.");
+  } catch(error) {
+    showToast("کۆپیکردنی لینک سەرکەوتوو نەبوو.");
+  }
+}
+$("copyVideoBtn").addEventListener("click", copySelectedLessonVideoLink);
 $("searchInput").addEventListener("input", e => { searchTerm = e.target.value.trim().toLocaleLowerCase(); renderLessons(); });
 $("chapterFilter").addEventListener("change", e => { activeChapter = e.target.value; renderChapters(); renderLessons(); });
 $("themeBtn").addEventListener("click", () => {
