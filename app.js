@@ -621,13 +621,20 @@ function renderLessons() {
   list.innerHTML = items.map((x,i) => {
     const id = String(x.id);
     const done = completed.has(id);
-    return `<button class="lesson-item ${String(selectedId)===id?"selected":""}" data-id="${escapeHtml(id)}">
-      <span class="lesson-number">${toDigits(i+1)}</span>
-      <span class="lesson-copy"><strong>${escapeHtml(getTitle(x))}</strong><small>${escapeHtml(getChapter(x))} · ${escapeHtml(getDescription(x))}</small></span>
-      ${done?'<span class="lesson-done" title="تەواو کراوە">✓</span>':'<span class="lesson-play">▶</span>'}
-    </button>`;
+    return `<div class="lesson-row">
+      <button class="lesson-item ${String(selectedId)===id?"selected":""}" data-id="${escapeHtml(id)}">
+        <span class="lesson-number">${toDigits(i+1)}</span>
+        <span class="lesson-copy"><strong>${escapeHtml(getTitle(x))}</strong><small>${escapeHtml(getChapter(x))} · ${escapeHtml(getDescription(x))}</small></span>
+        ${done?'<span class="lesson-done" title="تەواو کراوە">✓</span>':'<span class="lesson-play">▶</span>'}
+      </button>
+      ${done && makeBunnyEmbed(x.link) ? `<button class="lesson-copy-btn" type="button" data-copy-id="${escapeHtml(id)}" title="کۆپیکردنی لینکی ڤیدیۆ">⧉ کۆپی لینک</button>` : ""}
+    </div>`;
   }).join("");
   list.querySelectorAll(".lesson-item").forEach(btn => btn.addEventListener("click", () => selectLesson(btn.dataset.id)));
+  list.querySelectorAll(".lesson-copy-btn").forEach(btn => btn.addEventListener("click", event => {
+    event.stopPropagation();
+    copyLessonVideoLink(btn.dataset.copyId);
+  }));
 }
 function selectLesson(id) {
   const lesson = lessons.find(x => String(x.id) === String(id));
@@ -673,8 +680,8 @@ $("completeBtn").addEventListener("click", () => {
   const lesson = lessons.find(item => String(item.id) === id);
   $("copyVideoBtn").hidden = !isDone || !lesson || !makeBunnyEmbed(lesson.link);
 });
-async function copySelectedLessonVideoLink() {
-  const lesson = lessons.find(item => String(item.id) === String(selectedId));
+async function copyLessonVideoLink(lessonId) {
+  const lesson = lessons.find(item => String(item.id) === String(lessonId));
   if (!lesson || !completed.has(String(lesson.id))) return;
   const videoUrl = makeBunnyEmbed(lesson.link);
   if (!videoUrl) { showToast("لینکی ڤیدیۆی ئەم وانەیە بەردەست نییە."); return; }
@@ -690,10 +697,13 @@ async function copySelectedLessonVideoLink() {
       field.remove();
       if (!copied) throw new Error("copy failed");
     }
-    showToast("لینکی ڤیدیۆکە کۆپی کرا.");
+    showToast("لینکی ڤیدیۆی " + getTitle(lesson) + " کۆپی کرا.");
   } catch(error) {
     showToast("کۆپیکردنی لینک سەرکەوتوو نەبوو.");
   }
+}
+async function copySelectedLessonVideoLink() {
+  if (selectedId != null) await copyLessonVideoLink(selectedId);
 }
 $("copyVideoBtn").addEventListener("click", copySelectedLessonVideoLink);
 $("searchInput").addEventListener("input", e => { searchTerm = e.target.value.trim().toLocaleLowerCase(); renderLessons(); });
