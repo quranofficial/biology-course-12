@@ -267,6 +267,10 @@ button:focus-visible, input:focus-visible, select:focus-visible {
 .complete-btn:not(:disabled):hover { transform: translateY(-2px); }
 .dark .complete-btn { color: #82e7c5; background: #153b34; border-color: #285e50; }
 .complete-btn:disabled { opacity: .45; cursor: not-allowed; }
+.player-actions { display: flex; align-items: center; gap: 8px; flex: none; }
+.copy-video-btn { padding: 11px 14px; color: var(--primary); background: var(--surface-tint); border: 1px solid var(--line); border-radius: 12px; cursor: pointer; font: inherit; font-size: 10px; font-weight: 800; transition: transform .18s, background .18s; }
+.copy-video-btn:hover { transform: translateY(-2px); background: var(--surface-soft); }
+.copy-video-btn[hidden] { display: none; }
 
 .section-heading { display: flex; align-items: end; justify-content: space-between; gap: 14px; margin: 34px 0 15px; }
 .section-heading h2 { margin: 5px 0 0; font-size: 20px; font-weight: 900; }
@@ -372,7 +376,8 @@ footer { padding: 35px 0 10px; color: var(--muted); text-align: center; font-siz
   .player-label { max-width: 48%; font-size: 9px; }
   .player-info { align-items: stretch; flex-direction: column; padding: 15px; }
   .player-info h2 { font-size: 14px; }
-  .complete-btn { width: 100%; }
+  .player-actions { width: 100%; flex-direction: column; }
+  .player-actions button { width: 100%; }
   .section-heading { align-items: center; margin-top: 27px; }
   .section-heading h2 { font-size: 17px; }
   .section-heading select { padding: 9px 8px; font-size: 9px; }
